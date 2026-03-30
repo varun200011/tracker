@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MERN Stack Progress Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --primary-dark: #4f46e5;
+            --accent: #ec4899;
+            --accent-light: #f472b6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text: #f1f5f9;
+            --text-muted: #cbd5e1;
+            --border: #475569;
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, var(--bg) 0%, #1a1a2e 100%);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-light), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.1);
+        }
+
+        .stat-card {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-light);
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 4px;
+            transition: width 0.4s ease;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(180deg, var(--primary), var(--accent));
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            flex: 0 1 auto;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .task-item {
+            background: var(--bg-tertiary);
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            animation: slideIn 0.3s ease;
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+            border-left-color: var(--success);
+        }
+
+        .task-item.completed .task-title {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .task-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            accent-color: var(--primary);
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .phase-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-right: 8px;
+        }
+
+        .phase-1 { background: rgba(99, 102, 241, 0.2); color: var(--primary-light); }
+        .phase-2 { background: rgba(236, 72, 153, 0.2); color: var(--accent-light); }
+        .phase-3 { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+        .phase-4 { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state svg {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .chart-container {
+            background: var(--bg-tertiary);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .chart-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .weekly-bar {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            height: 120px;
+            margin-bottom: 10px;
+        }
+
+        .bar {
+            flex: 1;
+            background: linear-gradient(180deg, var(--primary), var(--primary-dark));
+            border-radius: 4px 4px 0 0;
+            min-height: 10px;
+            position: relative;
+        }
+
+        .bar:hover {
+            background: linear-gradient(180deg, var(--accent), #db2777);
+        }
+
+        .bar-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            color: var(--primary-light);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .close-btn {
+            float: right;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: var(--text);
+        }
+
+        .warning-text {
+            color: var(--warning);
+            font-size: 0.85rem;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title {
+                font-size: 1.2rem;
+            }
+
+            button {
+                padding: 10px 16px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 MERN Stack Progress Tracker</h1>
+            <p>Track your 8-month journey to mastery • March 31 - Nov 24, 2026</p>
+        </header>
+
+        <!-- Overview Cards -->
+        <div class="grid">
+            <div class="card stat-card">
+                <div class="stat-label">Overall Progress</div>
+                <div class="stat-value" id="overallPercent">0%</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="overallFill" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="card stat-card">
+                <div class="stat-label">Tasks Completed</div>
+                <div class="stat-value" id="tasksCompleted">0</div>
+                <div style="color: var(--text-muted); font-size: 0.9rem;">of <span id="tasksTotal">0</span> tasks</div>
+            </div>
+            <div class="card stat-card">
+                <div class="stat-label">Current Phase</div>
+                <div class="stat-value" id="currentPhase">—</div>
+                <div style="color: var(--text-muted); font-size: 0.9rem;">Week <span id="currentWeek">1</span> of 32</div>
+            </div>
+            <div class="card stat-card">
+                <div class="stat-label">Days Studied</div>
+                <div class="stat-value" id="daysStudied">0</div>
+                <div style="color: var(--text-muted); font-size: 0.9rem;">Consistent learning</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="section">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('daily')">📅 Daily Check-in</button>
+                <button class="tab" onclick="switchTab('tasks')">✅ Phase Tasks</button>
+                <button class="tab" onclick="switchTab('analytics')">📊 Analytics</button>
+                <button class="tab" onclick="switchTab('settings')">⚙️ Settings</button>
+            </div>
+
+            <!-- Daily Check-in Tab -->
+            <div id="daily" class="tab-content active">
+                <div class="card">
+                    <div class="section-title">Today's Check-in</div>
+                    <div class="form-group">
+                        <label>Study Hours Today</label>
+                        <input type="number" id="hoursStudied" min="0" max="24" step="0.5" placeholder="e.g., 4.5">
+                    </div>
+                    <div class="form-group">
+                        <label>What did you work on?</label>
+                        <textarea id="todayNotes" rows="4" placeholder="e.g., Completed React hooks, built todo app, fixed bugs..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Mood & Energy Level</label>
+                        <select id="moodLevel">
+                            <option value="">Select mood...</option>
+                            <option value="5">🚀 Excellent - Very productive</option>
+                            <option value="4">😊 Good - On track</option>
+                            <option value="3">😐 Okay - Getting there</option>
+                            <option value="2">😴 Tired - Struggling</option>
+                            <option value="1">😞 Rough - Need break</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Mark Completed Tasks (comma-separated)</label>
+                        <input type="text" id="completedTasks" placeholder="e.g., task1, task2, task3">
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="saveCheckIn()">Save Check-in</button>
+                        <button class="btn-secondary" onclick="resetForm()">Clear</button>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <div class="section-title">Recent Check-ins</div>
+                    <div id="recentCheckIns"></div>
+                </div>
+            </div>
+
+            <!-- Phase Tasks Tab -->
+            <div id="tasks" class="tab-content">
+                <div class="card">
+                    <div class="section-title">Your Task List</div>
+                    <div class="form-group">
+                        <label>Filter by Phase</label>
+                        <select id="phaseFilter" onchange="filterTasks()">
+                            <option value="">All Phases</option>
+                            <option value="1">Phase 1: Fundamentals</option>
+                            <option value="2">Phase 2: Backend</option>
+                            <option value="3">Phase 3: Full-Stack</option>
+                            <option value="4">Phase 4: Interviews</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="taskList"></div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <div class="section-title">Add New Task</div>
+                    <div class="form-group">
+                        <label>Task Name</label>
+                        <input type="text" id="newTaskName" placeholder="e.g., Complete React hooks lesson">
+                    </div>
+                    <div class="form-group">
+                        <label>Phase</label>
+                        <select id="newTaskPhase">
+                            <option value="1">Phase 1: Fundamentals</option>
+                            <option value="2">Phase 2: Backend</option>
+                            <option value="3">Phase 3: Full-Stack</option>
+                            <option value="4">Phase 4: Interviews</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Due Date</label>
+                        <input type="date" id="newTaskDue">
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="addTask()">Add Task</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="analytics" class="tab-content">
+                <div class="grid">
+                    <div class="card">
+                        <div class="section-title" style="margin-bottom: 20px;">Weekly Hours</div>
+                        <div class="weekly-bar" id="weeklyChart"></div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted); text-align: center;">
+                            Total: <strong id="weeklyTotal">0</strong> hours this week
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="section-title" style="margin-bottom: 20px;">Phase Distribution</div>
+                        <div id="phaseDistribution"></div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <div class="section-title">Detailed Statistics</div>
+                    <div class="analytics-grid">
+                        <div class="chart-container">
+                            <div class="chart-title">Total Study Hours</div>
+                            <div class="stat-value" id="totalHours">0</div>
+                        </div>
+                        <div class="chart-container">
+                            <div class="chart-title">Average Daily Hours</div>
+                            <div class="stat-value" id="avgDaily">0</div>
+                        </div>
+                        <div class="chart-container">
+                            <div class="chart-title">Best Day</div>
+                            <div class="stat-value" id="bestDay">—</div>
+                        </div>
+                        <div class="chart-container">
+                            <div class="chart-title">Mood Trend</div>
+                            <div class="stat-value" id="avgMood">—</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settings" class="tab-content">
+                <div class="card">
+                    <div class="section-title">Settings & Data</div>
+                    <div class="form-group">
+                        <label>Target Weekly Hours</label>
+                        <input type="number" id="targetHours" min="5" max="40" step="1" value="16">
+                    </div>
+                    <div class="form-group">
+                        <label>Notification Preferences</label>
+                        <div style="margin-top: 10px;">
+                            <input type="checkbox" id="dailyReminder" checked> <label style="display: inline;">Daily reminder at 8 AM</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="weeklyReport" checked> <label style="display: inline;">Weekly progress report</label>
+                        </div>
+                    </div>
+                    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border);">
+                        <div class="section-title">Data Management</div>
+                        <div class="button-group">
+                            <button class="btn-secondary" onclick="exportData()">📥 Export Data (JSON)</button>
+                            <button class="btn-secondary" onclick="document.getElementById('importFile').click()">📤 Import Data</button>
+                            <button class="btn-danger" onclick="confirmReset()">🗑️ Reset All Data</button>
+                        </div>
+                        <input type="file" id="importFile" style="display: none;" onchange="importData(event)">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reset Confirmation Modal -->
+    <div id="resetModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('resetModal')">&times;</span>
+            <div class="modal-header">Reset All Data?</div>
+            <p style="margin-bottom: 20px; color: var(--text-muted);">This will permanently delete all your progress, tasks, and check-ins. This action cannot be undone.</p>
+            <div class="warning-text">⚠️ Make sure you've exported your data first if you want to keep it!</div>
+            <div class="button-group" style="margin-top: 25px;">
+                <button class="btn-danger" onclick="resetAllData()">Yes, Reset Everything</button>
+                <button class="btn-secondary" onclick="closeModal('resetModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize app
+        const APP_KEY = 'mern-tracker-data';
+        const CHECKINS_KEY = 'mern-checkins';
+        const TASKS_KEY = 'mern-tasks';
+
+        // Load default tasks
+        const defaultTasks = [
+            // Phase 1
+            { id: 'p1-1', name: 'Complete HTML, CSS lessons', phase: 1, week: 1, completed: false },
+            { id: 'p1-2', name: 'Build 3 responsive layouts', phase: 1, week: 1, completed: false },
+            { id: 'p1-3', name: 'Complete vanilla JS fundamentals', phase: 1, week: 2, completed: false },
+            { id: 'p1-4', name: 'Build Todo App', phase: 1, week: 2, completed: false },
+            { id: 'p1-5', name: 'Complete React Basics course', phase: 1, week: 3, completed: false },
+            { id: 'p1-6', name: 'Build React Calculator', phase: 1, week: 3, completed: false },
+            { id: 'p1-7', name: 'Complete Advanced React course', phase: 1, week: 4, completed: false },
+            { id: 'p1-8', name: 'Build Multi-page React app', phase: 1, week: 4, completed: false },
+            // Phase 2
+            { id: 'p2-1', name: 'Learn Node.js & npm', phase: 2, week: 5, completed: false },
+            { id: 'p2-2', name: 'Build CLI tool project', phase: 2, week: 5, completed: false },
+            { id: 'p2-3', name: 'Build REST API with Express', phase: 2, week: 6, completed: false },
+            { id: 'p2-4', name: 'Deploy API to Railway', phase: 2, week: 6, completed: false },
+            { id: 'p2-5', name: 'Learn SQL & database design', phase: 2, week: 7, completed: false },
+            { id: 'p2-6', name: 'Design 3 database schemas', phase: 2, week: 7, completed: false },
+            { id: 'p2-7', name: 'Implement authentication system', phase: 2, week: 8, completed: false },
+            { id: 'p2-8', name: 'Build and deploy secured backend', phase: 2, week: 8, completed: false },
+            // Phase 3
+            { id: 'p3-1', name: 'Connect React frontend to API', phase: 3, week: 9, completed: false },
+            { id: 'p3-2', name: 'Implement state management', phase: 3, week: 10, completed: false },
+            { id: 'p3-3', name: 'Optimize backend with caching', phase: 3, week: 11, completed: false },
+            { id: 'p3-4', name: 'Implement Socket.io for real-time', phase: 3, week: 12, completed: false },
+            { id: 'p3-5', name: 'Security audit & optimization', phase: 3, week: 13, completed: false },
+            { id: 'p3-6', name: 'Write comprehensive tests', phase: 3, week: 14, completed: false },
+            { id: 'p3-7', name: 'Design scalable architecture', phase: 3, week: 15, completed: false },
+            { id: 'p3-8', name: 'Plan capstone project', phase: 3, week: 16, completed: false },
+            // Phase 4
+            { id: 'p4-1', name: 'Solve 40+ LeetCode problems', phase: 4, week: 21, completed: false },
+            { id: 'p4-2', name: 'Complete 4 system design exercises', phase: 4, week: 28, completed: false },
+            { id: 'p4-3', name: 'Publish 5 technical blog posts', phase: 4, week: 31, completed: false },
+            { id: 'p4-4', name: 'Complete behavioral interview prep', phase: 4, week: 31, completed: false },
+            { id: 'p4-5', name: 'Final mock interviews', phase: 4, week: 32, completed: false },
+        ];
+
+        // Initialize storage
+        function initStorage() {
+            if (!localStorage.getItem(TASKS_KEY)) {
+                localStorage.setItem(TASKS_KEY, JSON.stringify(defaultTasks));
+            }
+            if (!localStorage.getItem(CHECKINS_KEY)) {
+                localStorage.setItem(CHECKINS_KEY, JSON.stringify([]));
+            }
+        }
+
+        // Save check-in
+        function saveCheckIn() {
+            const hours = parseFloat(document.getElementById('hoursStudied').value);
+            const notes = document.getElementById('todayNotes').value;
+            const mood = parseInt(document.getElementById('moodLevel').value);
+            const completedTasksInput = document.getElementById('completedTasks').value;
+
+            if (!hours || !notes || !mood) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            const checkIn = {
+                id: Date.now(),
+                date: new Date().toISOString().split('T')[0],
+                hours,
+                notes,
+                mood,
+                completedTasks: completedTasksInput.split(',').map(t => t.trim()).filter(t => t)
+            };
+
+            let checkIns = JSON.parse(localStorage.getItem(CHECKINS_KEY)) || [];
+            checkIns.unshift(checkIn);
+            localStorage.setItem(CHECKINS_KEY, JSON.stringify(checkIns));
+
+            // Mark tasks as completed
+            if (checkIn.completedTasks.length > 0) {
+                let tasks = JSON.parse(localStorage.getItem(TASKS_KEY)) || [];
+                checkIn.completedTasks.forEach(taskId => {
+                    const task = tasks.find(t => t.id === taskId);
+                    if (task) task.completed = true;
+                });
+                localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+            }
+
+            resetForm();
+            updateDashboard();
+            displayRecentCheckIns();
+            alert('✅ Check-in saved successfully!');
+        }
+
+        // Add custom task
+        function addTask() {
+            const name = document.getElementById('newTaskName').value;
+            const phase = parseInt(document.getElementById('newTaskPhase').value);
+            const due = document.getElementById('newTaskDue').value;
+
+            if (!name) {
+                alert('Please enter a task name');
+                return;
+            }
+
+            let tasks = JSON.parse(localStorage.getItem(TASKS_KEY)) || [];
+            const newTask = {
+                id: `custom-${Date.now()}`,
+                name,
+                phase,
+                week: Math.ceil((new Date(due) - new Date('2026-03-31')) / (7 * 24 * 60 * 60 * 1000)),
+                due,
+                completed: false
+            };
+
+            tasks.push(newTask);
+            localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+
+            document.getElementById('newTaskName').value = '';
+            document.getElementById('newTaskDue').value = '';
+
+            displayTasks();
+            updateDashboard();
+            alert('✅ Task added!');
+        }
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('hoursStudied').value = '';
+            document.getElementById('todayNotes').value = '';
+            document.getElementById('moodLevel').value = '';
+            document.getElementById('completedTasks').value = '';
+        }
+
+        // Display recent check-ins
+        function displayRecentCheckIns() {
+            let checkIns = JSON.parse(localStorage.getItem(CHECKINS_KEY)) || [];
+            const container = document.getElementById('recentCheckIns');
+
+            if (checkIns.length === 0) {
+                container.innerHTML = '<div class="empty-state">No check-ins yet. Start by saving today\'s progress!</div>';
+                return;
+            }
+
+            const moodEmoji = { 5: '🚀', 4: '😊', 3: '😐', 2: '😴', 1: '😞' };
+
+            container.innerHTML = checkIns.slice(0, 7).map(ci => `
+                <div class="task-item">
+                    <div class="task-content">
+                        <div class="task-title">${ci.date} - ${moodEmoji[ci.mood]} ${ci.hours}h studied</div>
+                        <div class="task-meta">
+                            <span>📝 ${ci.notes.substring(0, 50)}...</span>
+                        </div>
+                    </div>
+                    <button class="btn-danger" onclick="deleteCheckIn('${ci.id}')" style="flex: 0 1 auto; margin-left: 10px;">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        // Delete check-in
+        function deleteCheckIn(id) {
+            let checkIns = JSON.parse(localStorage.getItem(CHECKINS_KEY)) || [];
+            checkIns = checkIns.filter(ci => ci.id !== parseInt(id));
+            localStorage.setItem(CHECKINS_KEY, JSON.stringify(checkIns));
+            displayRecentCheckIns();
+            updateDashboard();
+        }
+
+        // Display tasks
+        function displayTasks() {
+            let tasks = JSON.parse(localStorage.getItem(TASKS_KEY)) || [];
+            const phaseFilter = document.getElementById('phaseFilter').value;
+            
+            if (phaseFilter) {
+                tasks = tasks.filter(t => t.phase === parseInt(phaseFilter));
+            }
+
+            const container = document.getElementById('taskList');
+            const phaseTitles = {
+                1: 'Phase 1: Fundamentals (Weeks 1-4)',
+                2: 'Phase 2: Backend (Weeks 5-12)',
+                3: 'Phase 3: Full-Stack (Weeks 9-20)',
+                4: 'Phase 4: Interviews (Weeks 21-32)'
+            };
+
+            const grouped = {};
+            tasks.forEach(t => {
+                if (!grouped[t.phase]) grouped[t.phase] = [];
+                grouped[t.phase].push(t);
+            });
+
+            container.innerHTML = Object.entries(grouped).map(([phase, phaseTasks]) => `
+                <div class="card" style="margin-top: 20px;">
+                    <div class="section-title">${phaseTitles[phase]}</div>
+                    ${phaseTasks.map(task => `
+                        <div class="task-item ${task.completed ? 'completed' : ''}">
+                            <input type="checkbox" class="checkbox" ${task.completed ? 'checked' : ''} 
+                                   onchange="toggleTask('${task.id}')">
+                            <div class="task-content">
+                                <div class="task-title">${task.name}</div>
+                                <div class="task-meta">
+                                    <span>📅 Week ${task.week || 'TBA'}</span>
+                                    ${task.due ? `<span>Due: ${task.due}</span>` : ''}
+                                </div>
+                            </div>
+                            ${task.id.startsWith('custom-') ? `<button class="btn-danger" onclick="deleteTask('${task.id}')" style="flex: 0 1 auto;">Delete</button>` : ''}
+                        </div>
+                    `).join('')}
+                </div>
+            `).join('');
+        }
+
+        // Toggle task completion
+        function toggleTask(id) {
+            let tasks = JSON.parse(localStorage.getItem(TASKS_KEY)) || [];
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+                displayTasks();
+                updateDashboard();
+            }
+        }
+
+        // Delete task
+        function deleteTask(id) {
+            let tasks = JSON.parse(localStorage.getItem(TASKS_KEY)) || [];
+            tasks = tasks.filter(t => t.id !== id);
+            localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+            displayTasks();
+            updateDashboard();
+        }
+
+        // Filter tasks
+        function filterTasks() {
+            displayTasks();
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            let tasks = JSON.parse(localStorage.getItem(TASKS_KEY)) || [];
+            let checkIns = JSON.parse(localStorage.getItem(CHECKINS_KEY)) || [];
+
+            const totalTasks = tasks.length;
+            const completedTasks = tasks.filter(t => t.completed).length;
+            const progress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+            // Calculate current week
+            const start = new Date('2026-03-31');
+            const now = new Date();
+            const diffTime = Math.abs(now - start);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            const currentWeek = Math.min(Math.ceil(diffDays / 7), 32);
+            const phases = ['—', 'Phase 1', 'Phase 2', 'Phase 3', 'Phase 4'];
+            const currentPhaseNum = currentWeek <= 4 ? 1 : currentWeek <= 12 ? 2 : currentWeek <= 20 ? 3 : 4;
+
+            document.getElementById('overallPercent').textContent = progress + '%';
+            document.getElementById('overallFill').style.width = progress + '%';
+            document.getElementById('tasksCompleted').textContent = completedTasks;
+            document.getElementById('tasksTotal').textContent = totalTasks;
+            document.getElementById('currentPhase').textContent = phases[currentPhaseNum];
+            document.getElementById('currentWeek').textContent = Math.min(currentWeek, 32);
+
+            // Calculate study statistics
+            const daysStudied = new Set(checkIns.map(ci => ci.date)).size;
+            const totalHours = checkIns.reduce((sum, ci) => sum + ci.hours, 0);
+            const avgDaily = daysStudied > 0 ? (totalHours / daysStudied).toFixed(1) : 0;
+            const bestCheckIn = checkIns.length > 0 ? checkIns.reduce((max, ci) => ci.hours > max.hours ? ci : max) : null;
+            const avgMood = checkIns.length > 0 ? (checkIns.reduce((sum, ci) => sum + ci.mood, 0) / checkIns.length).toFixed(1) : '—';
+
+            document.getElementById('daysStudied').textContent = daysStudied;
+            document.getElementById('totalHours').textContent = totalHours.toFixed(1);
+            document.getElementById('avgDaily').textContent = avgDaily;
+            document.getElementById('bestDay').textContent = bestCheckIn ? `${bestCheckIn.hours}h` : '—';
+            document.getElementById('avgMood').textContent = avgMood !== '—' ? ['😞', '😴', '😐', '😊', '🚀'][Math.round(avgMood) - 1] : '—';
+
+            // Weekly chart
+            updateWeeklyChart(checkIns);
+            updatePhaseDistribution(tasks);
+        }
+
+        // Update weekly chart
+        function updateWeeklyChart(checkIns) {
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const today = new Date();
+            const weekData = {};
+
+            days.forEach((day, i) => {
+                const date = new Date(today);
+                date.setDate(date.getDate() - (today.getDay() - i));
+                weekData[date.toISOString().split('T')[0]] = 0;
+            });
+
+            checkIns.forEach(ci => {
+                if (weekData.hasOwnProperty(ci.date)) {
+                    weekData[ci.date] += ci.hours;
+                }
+            });
+
+            const maxHours = Math.max(...Object.values(weekData), 1);
+            const chart = document.getElementById('weeklyChart');
+            let totalWeekly = 0;
+
+            chart.innerHTML = Object.entries(weekData).map(([date, hours], i) => {
+                totalWeekly += hours;
+                return `
+                    <div style="text-align: center;">
+                        <div class="bar" style="height: ${Math.max((hours / maxHours) * 100, 5)}px;" title="${hours}h">
+                        </div>
+                        <div class="bar-label">${days[i]}<br>${hours}h</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('weeklyTotal').textContent = totalWeekly.toFixed(1);
+        }
+
+        // Update phase distribution
+        function updatePhaseDistribution(tasks) {
+            const phaseNames = { 1: 'Phase 1', 2: 'Phase 2', 3: 'Phase 3', 4: 'Phase 4' };
+            const phaseData = {};
+            [1, 2, 3, 4].forEach(p => phaseData[p] = { total: 0, completed: 0 });
+
+            tasks.forEach(t => {
+                phaseData[t.phase].total++;
+                if (t.completed) phaseData[t.phase].completed++;
+            });
+
+            const container = document.getElementById('phaseDistribution');
+            container.innerHTML = Object.entries(phaseData).map(([phase, data]) => {
+                const percent = data.total > 0 ? Math.round((data.completed / data.total) * 100) : 0;
+                return `
+                    <div style="margin-bottom: 15px;">
+                        <div style="font-size: 0.9rem; margin-bottom: 5px; font-weight: 500;">
+                            ${phaseNames[phase]}: ${data.completed}/${data.total} <span style="color: var(--text-muted);">(${percent}%)</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${percent}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Switch tabs
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // Modal functions
+        function confirmReset() {
+            document.getElementById('resetModal').classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function resetAllData() {
+            localStorage.setItem(TASKS_KEY, JSON.stringify(defaultTasks));
+            localStorage.setItem(CHECKINS_KEY, JSON.stringify([]));
+            closeModal('resetModal');
+            updateDashboard();
+            displayTasks();
+            displayRecentCheckIns();
+            alert('✅ Data reset to default');
+        }
+
+        // Export data
+        function exportData() {
+            const data = {
+                tasks: JSON.parse(localStorage.getItem(TASKS_KEY)),
+                checkIns: JSON.parse(localStorage.getItem(CHECKINS_KEY)),
+                exportDate: new Date().toISOString()
+            };
+
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `mern-tracker-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Import data
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.tasks) localStorage.setItem(TASKS_KEY, JSON.stringify(data.tasks));
+                    if (data.checkIns) localStorage.setItem(CHECKINS_KEY, JSON.stringify(data.checkIns));
+                    updateDashboard();
+                    displayTasks();
+                    displayRecentCheckIns();
+                    alert('✅ Data imported successfully!');
+                } catch (error) {
+                    alert('❌ Error importing data: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Initialize app on load
+        window.addEventListener('DOMContentLoaded', () => {
+            initStorage();
+            updateDashboard();
+            displayTasks();
+            displayRecentCheckIns();
+        });
+
+        // Close modal when clicking outside
+        document.addEventListener('click', (e) => {
+            const modal = document.getElementById('resetModal');
+            if (e.target === modal) modal.classList.remove('active');
+        });
+    </script>
+</body>
+</html>
